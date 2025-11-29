@@ -1,0 +1,172 @@
+<div *ngIf="jobId" class="status-container">
+  <div class="status-card">
+    <!-- Header -->
+    <div class="status-header">
+      <div class="header-content">
+        <div class="status-icon-wrapper" [ngClass]="getStatusClass()">
+          <svg *ngIf="status.status === 'COMPLETED'" class="status-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+          </svg>
+          <svg *ngIf="status.status === 'PROCESSING' || status.status === 'PENDING'" class="status-icon spinning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="2" x2="12" y2="6"></line>
+            <line x1="12" y1="18" x2="12" y2="22"></line>
+            <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+            <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+            <line x1="2" y1="12" x2="6" y2="12"></line>
+            <line x1="18" y1="12" x2="22" y2="12"></line>
+            <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+            <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+          </svg>
+          <svg *ngIf="status.status === 'FAILED' || status.error" class="status-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="15" y1="9" x2="9" y2="15"></line>
+            <line x1="9" y1="9" x2="15" y2="15"></line>
+          </svg>
+        </div>
+        <div class="header-text">
+          <h2 class="job-title">Processing Status</h2>
+          <p class="job-id">Job ID: <span>{{ jobId }}</span></p>
+        </div>
+      </div>
+      <span class="status-badge" [ngClass]="getStatusClass()">{{ status.status | uppercase }}</span>
+    </div>
+
+    <!-- Progress Bar (only show if processing) -->
+    <div *ngIf="status.status === 'PROCESSING' || status.status === 'PENDING'" class="progress-section">
+      <div class="progress-info">
+        <span class="progress-label">Progress</span>
+        <span class="progress-percentage">{{ status.progress }}%</span>
+      </div>
+      <div class="progress-bar-container">
+        <div class="progress-bar" [style.width.%]="status.progress">
+          <div class="progress-shimmer"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Queue Position -->
+    <div *ngIf="status.queuePosition" class="info-box queue-info">
+      <svg class="info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <polyline points="12 6 12 12 16 14"></polyline>
+      </svg>
+      <div>
+        <p class="info-label">Queue Position</p>
+        <p class="info-value">{{ status.queuePosition }}</p>
+      </div>
+    </div>
+
+    <!-- Status Message -->
+    <div *ngIf="status.message" class="info-box message-info">
+      <svg class="info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="16" x2="12" y2="12"></line>
+        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+      </svg>
+      <div>
+        <p class="info-label">Status Message</p>
+        <p class="info-value">{{ status.message }}</p>
+      </div>
+    </div>
+
+    <!-- Error Message -->
+    <div *ngIf="status.error" class="info-box error-info">
+      <svg class="info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon>
+        <line x1="15" y1="9" x2="9" y2="15"></line>
+        <line x1="9" y1="9" x2="15" y2="15"></line>
+      </svg>
+      <div>
+        <p class="info-label">Error Details</p>
+        <p class="info-value error-text">{{ status.error }}</p>
+      </div>
+    </div>
+
+    <!-- Outputs Section -->
+    <div *ngIf="status.outputs && status.outputs.length > 0" class="outputs-section">
+      <div class="outputs-header">
+        <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+        </svg>
+        <h3>Generated Subtitles</h3>
+      </div>
+      <div class="outputs-grid">
+        <div *ngFor="let output of status.outputs" class="output-item">
+          <div class="output-content">
+            <div class="language-badge">
+              <svg class="language-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+              </svg>
+              <span>{{ output.lang }}</span>
+            </div>
+            <div class="output-path">
+              <svg class="path-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
+                <polyline points="13 2 13 9 20 9"></polyline>
+              </svg>
+              <span class="path-text">{{ output.localPath }}</span>
+            </div>
+            <div class="output-actions">
+              <button (click)="viewVttContent(output)" class="view-button">
+                <svg class="button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                View Content
+              </button>
+              <a [href]="getDownloadUrl(output.localPath)" target="_blank" class="download-button">
+                <svg class="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                Download VTT
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VTT Content Viewer Modal -->
+<div *ngIf="selectedOutput" class="vtt-viewer-overlay" (click)="closeVttViewer()">
+  <div class="vtt-viewer-modal" (click)="$event.stopPropagation()">
+    <div class="vtt-viewer-header">
+      <div class="vtt-viewer-title">
+        <svg class="title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+        </svg>
+        <span>VTT File Content - {{ selectedOutput.lang }}</span>
+      </div>
+      <button class="close-button" (click)="closeVttViewer()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <div class="vtt-viewer-content">
+      <div *ngIf="isLoadingContent" class="loading-spinner">
+        <svg class="spinner-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="2" x2="12" y2="6"></line>
+          <line x1="12" y1="18" x2="12" y2="22"></line>
+          <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+          <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+          <line x1="2" y1="12" x2="6" y2="12"></line>
+          <line x1="18" y1="12" x2="22" y2="12"></line>
+          <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+          <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+        </svg>
+        <p>Loading VTT content...</p>
+      </div>
+      <pre *ngIf="!isLoadingContent" class="vtt-content">{{ vttContent }}</pre>
+    </div>
+  </div>
+</div>

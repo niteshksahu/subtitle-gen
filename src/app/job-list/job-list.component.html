@@ -1,0 +1,9 @@
+<div>
+  <h2>Job List</h2>
+  <ul>
+    <li *ngFor="let job of jobs">
+      Job ID: {{ job.jobId }} - Status: {{ job.status }} - Progress: {{ job.progress }}%
+      <a [routerLink]="['/jobs', job.jobId, 'status']">View Status</a>
+    </li>
+  </ul>
+</div>
